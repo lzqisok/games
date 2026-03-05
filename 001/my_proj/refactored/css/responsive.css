@@ -1,0 +1,86 @@
+/* Responsive Styles */
+@media (max-width: 900px) {
+    .two-column-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-panel {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 12px;
+    }
+    
+    .header h1 {
+        font-size: 1.6rem;
+    }
+    
+    .card {
+        padding: 18px;
+    }
+    
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .main-btn {
+        width: 100%;
+        padding: 14px 24px;
+    }
+
+    .animation-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .tools-fab {
+        right: 16px;
+        bottom: 88px;
+        top: auto;
+        transform: none;
+    }
+    
+    .tools-fab-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 1.2rem;
+    }
+    
+    .tools-drawer {
+        width: 100vw;
+        max-width: 100vw;
+    }
+    
+    .settings-panel {
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+    
+    .settings-fab {
+        bottom: 16px;
+        right: 16px;
+    }
+    
+    .wealth-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-panel {
+        grid-template-columns: 1fr;
+    }
+    
+    .challenge-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .percentile-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

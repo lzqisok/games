@@ -1,0 +1,62 @@
+/* CSS Variables - Theme Colors */
+:root {
+    /* 柔和的配色方案 - 暗色主题（默认） */
+    --bg-primary: #0f1419;
+    --bg-secondary: #1a1f2e;
+    --bg-tertiary: #242b3d;
+    --bg-card: #1e2433;
+    
+    --accent-primary: #60a5fa;    /* 柔和的蓝色 */
+    --accent-secondary: #a78bfa;   /* 紫色 */
+    --accent-gold: #f0c674;        /* 柔和的金色 */
+    --accent-green: #4ade80;       /* 成功绿 */
+    --accent-orange: #fb923c;      /* 橙色 */
+    --accent-red: #f87171;         /* 警告红 */
+    
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-light: rgba(255, 255, 255, 0.1);
+    --border-color: rgba(255, 255, 255, 0.1);
+    
+    --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 40px rgba(96, 165, 250, 0.15);
+    
+    --chart-grid: rgba(255, 255, 255, 0.05);
+}
+
+/* 亮色主题 */
+[data-theme="light"] {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-tertiary: #e2e8f0;
+    --bg-card: #ffffff;
+    
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --accent-gold: #d97706;
+    --accent-green: #22c55e;
+    --accent-orange: #ea580c;
+    --accent-red: #dc2626;
+    
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --border-subtle: rgba(0, 0, 0, 0.06);
+    --border-light: rgba(0, 0, 0, 0.1);
+    --border-color: rgba(0, 0, 0, 0.1);
+    
+    --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.1);
+    
+    --chart-grid: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] body {
+    background-image: 
+        radial-gradient(ellipse at 20% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+}

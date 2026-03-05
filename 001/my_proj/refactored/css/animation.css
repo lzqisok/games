@@ -1,0 +1,405 @@
+/* Animation Mode */
+.animation-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.08), rgba(96, 165, 250, 0.05));
+    border: 1px solid rgba(74, 222, 128, 0.2);
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+
+.animation-mode-toggle label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.animation-section {
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 20px;
+    border: 1px solid var(--border-subtle);
+    display: none;
+}
+
+.animation-section.visible {
+    display: block;
+}
+
+.animation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.animation-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.animation-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.anim-btn {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.anim-btn.start {
+    background: linear-gradient(135deg, var(--accent-green), #22c55e);
+    color: #0f1419;
+}
+
+.anim-btn.pause {
+    background: linear-gradient(135deg, var(--accent-orange), #f59e0b);
+    color: #0f1419;
+}
+
+.anim-btn.reset {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+}
+
+.anim-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.anim-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.animation-canvas-container {
+    position: relative;
+    width: 100%;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+#animationCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.animation-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.anim-stat-item {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--border-subtle);
+}
+
+.anim-stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.anim-stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.anim-stat-value.alive { color: var(--accent-green); }
+.anim-stat-value.dead { color: var(--accent-red); }
+.anim-stat-value.time { color: var(--accent-primary); }
+.anim-stat-value.money { color: var(--accent-gold); }
+
+.animation-progress {
+    margin-top: 16px;
+}
+
+.animation-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.animation-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-green), var(--accent-red));
+    border-radius: 4px;
+    transition: width 0.1s ease;
+}
+
+.animation-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.speed-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    margin-top: 16px;
+}
+
+.speed-control label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.speed-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.speed-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+.speed-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    min-width: 50px;
+    text-align: right;
+}
+
+/* Challenge Mode */
+.challenge-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.08), rgba(251, 146, 60, 0.05));
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+
+.challenge-mode-toggle label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.challenge-section {
+    display: none;
+}
+
+.challenge-section.visible {
+    display: block;
+}
+
+.challenge-game {
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid var(--border-subtle);
+    text-align: center;
+}
+
+.challenge-header {
+    margin-bottom: 20px;
+}
+
+.challenge-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-orange);
+    margin-bottom: 8px;
+}
+
+.challenge-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.challenge-canvas-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto 20px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#challengeCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+}
+
+.challenge-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 600px;
+    margin: 0 auto 20px;
+}
+
+.challenge-stat {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+}
+
+.challenge-stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.challenge-stat-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.challenge-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.challenge-btn {
+    padding: 14px 32px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.challenge-btn.start {
+    background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+    color: white;
+}
+
+.challenge-btn.dodge {
+    background: linear-gradient(135deg, var(--accent-green), #22c55e);
+    color: #0f1419;
+    font-size: 1.2rem;
+    padding: 20px 60px;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.challenge-btn.dodge:active {
+    transform: scale(0.95);
+    animation: none;
+}
+
+.challenge-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.challenge-message {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 20px 0;
+    min-height: 40px;
+}
+
+.challenge-message.alive {
+    color: var(--accent-green);
+}
+
+.challenge-message.dead {
+    color: var(--accent-red);
+}
+
+.challenge-info {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.heartbeat {
+    display: inline-block;
+    animation: heartbeat 0.8s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    50% { transform: scale(1); }
+    75% { transform: scale(1.1); }
+}

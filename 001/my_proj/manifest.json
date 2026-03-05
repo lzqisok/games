@@ -1,0 +1,21 @@
+{
+  "name": "财富代价模拟器",
+  "short_name": "风险模拟器",
+  "description": "探索财富与风险的博弈 - 基于几何分布的蒙特卡洛模拟",
+  "start_url": "./temp_optimized_v2.html",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#60a5fa",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "utilities", "education"],
+  "lang": "zh-CN"
+}
+
