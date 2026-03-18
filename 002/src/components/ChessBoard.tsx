@@ -453,6 +453,7 @@ export default function ChessBoard() {
     if (!isStarted) return;
     if (status !== 'playing') return;
     if (aiThinking) return;
+    if (mode === 'aivai') return;
     if (mode === 'ai' && currentPlayer !== humanColor) return;
 
     const canvas = canvasRef.current;
@@ -471,7 +472,7 @@ export default function ChessBoard() {
     <canvas
       ref={canvasRef}
       style={{
-        cursor: !isStarted ? 'not-allowed' : aiThinking ? 'wait' : 'pointer',
+        cursor: !isStarted || mode === 'aivai' ? 'not-allowed' : aiThinking ? 'wait' : 'pointer',
         borderRadius: '8px',
         boxShadow: '0 4px 24px rgba(0,0,0,0.18)',
       }}

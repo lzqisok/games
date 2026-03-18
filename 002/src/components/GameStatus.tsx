@@ -10,8 +10,12 @@ export default function GameStatusBar() {
     if (status === GS.Draw) return '和棋！';
     if (!isStarted) return '待开始';
 
-    if (mode === 'ai' && aiThinking) {
+    if (mode !== 'pvp' && aiThinking) {
+      const side = currentPlayer === Color.Red ? '红方' : '黑方';
       let text = 'AI 思考中';
+      if (mode === 'aivai') {
+        text = `${side} AI 思考中`;
+      }
       if (thinkingInfo) {
         text += `（深度 ${thinkingInfo.depth}，已搜索 ${formatNodes(thinkingInfo.nodes)} 个节点）`;
       }
@@ -20,6 +24,10 @@ export default function GameStatusBar() {
 
     if (mode === 'pvp') {
       return `轮到${currentPlayer === Color.Red ? '红' : '黑'}方走棋`;
+    }
+
+    if (mode === 'aivai') {
+      return `AI 对弈进行中（轮到${currentPlayer === Color.Red ? '红' : '黑'}方）`;
     }
 
     if (currentPlayer === humanColor) {

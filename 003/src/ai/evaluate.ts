@@ -113,6 +113,66 @@ function emptyFeature(): FeatureCount {
   return { five: 0, openFour: 0, blockedFour: 0, openThree: 0, brokenThree: 0, openTwo: 0, blockedTwo: 0 }
 }
 
+function scanLineGaps(
+  board: Board,
+  r0: number, c0: number,
+  dr: number, dc: number,
+  len: number,
+  player: Player,
+  out: FeatureCount,
+): void {
+  if (len < 5) return
+  const a: number[] = new Array(len + 2)
+  a[0] = -1
+  for (let i = 0; i < len; i += 1) {
+    const v = cellAt(board, r0 + dr * i, c0 + dc * i)
+    a[i + 1] = v === player ? 1 : v === EMPTY ? 0 : -1
+  }
+  a[len + 1] = -1
+  const n = a.length
+
+  for (let i = 1; i <= n - 6; i += 1) {
+    if (a[i - 1] === 1 || a[i + 5] === 1) continue
+    if (
+      (a[i] === 1 && a[i + 1] === 0 && a[i + 2] === 1 && a[i + 3] === 1 && a[i + 4] === 1) ||
+      (a[i] === 1 && a[i + 1] === 1 && a[i + 2] === 0 && a[i + 3] === 1 && a[i + 4] === 1) ||
+      (a[i] === 1 && a[i + 1] === 1 && a[i + 2] === 1 && a[i + 3] === 0 && a[i + 4] === 1)
+    ) {
+      out.blockedFour += 1
+    }
+  }
+
+  for (let i = 0; i <= n - 6; i += 1) {
+    if (
+      (a[i] === 0 && a[i + 1] === 1 && a[i + 2] === 0 && a[i + 3] === 1 && a[i + 4] === 1 && a[i + 5] === 0) ||
+      (a[i] === 0 && a[i + 1] === 1 && a[i + 2] === 1 && a[i + 3] === 0 && a[i + 4] === 1 && a[i + 5] === 0)
+    ) {
+      out.openThree += 1
+    }
+  }
+}
+
+function scanAllLinesForGaps(board: Board, player: Player, out: FeatureCount): void {
+  for (let r = 0; r < BOARD_SIZE; r += 1) {
+    scanLineGaps(board, r, 0, 0, 1, BOARD_SIZE, player, out)
+  }
+  for (let c = 0; c < BOARD_SIZE; c += 1) {
+    scanLineGaps(board, 0, c, 1, 0, BOARD_SIZE, player, out)
+  }
+  for (let c = 0; c <= BOARD_SIZE - 5; c += 1) {
+    scanLineGaps(board, 0, c, 1, 1, BOARD_SIZE - c, player, out)
+  }
+  for (let r = 1; r <= BOARD_SIZE - 5; r += 1) {
+    scanLineGaps(board, r, 0, 1, 1, BOARD_SIZE - r, player, out)
+  }
+  for (let c = 4; c < BOARD_SIZE; c += 1) {
+    scanLineGaps(board, 0, c, 1, -1, c + 1, player, out)
+  }
+  for (let r = 1; r <= BOARD_SIZE - 5; r += 1) {
+    scanLineGaps(board, r, BOARD_SIZE - 1, 1, -1, BOARD_SIZE - r, player, out)
+  }
+}
+
 function collectRunFeatures(board: Board, player: Player): FeatureCount {
   const out = emptyFeature()
   for (let row = 0; row < BOARD_SIZE; row += 1) {
@@ -141,13 +201,15 @@ function collectRunFeatures(board: Board, player: Player): FeatureCount {
         } else if (len === 3) {
           if (open === 2) out.openThree += 1
           else if (open === 1) out.brokenThree += 1
-        } else if (len === 2) {
+        }         else if (len === 2) {
           if (open === 2) out.openTwo += 1
           else if (open === 1) out.blockedTwo += 1
         }
       }
     }
   }
+
+  scanAllLinesForGaps(board, player, out)
   return out
 }
 
@@ -231,6 +293,28 @@ export function evaluateMoveThreat(board: Board, row: number, col: number, playe
     if (len === 4) {
       if (open === 2) openFour += 1
       else if (open === 1) blockedFour += 1
+    }
+
+    if (len < 4) {
+      for (let off = -4; off <= 0; off += 1) {
+        let sc = 0, gc = 0, ig = false, ok = true
+        for (let j = 0; j < 5; j += 1) {
+          const pr = row + dr * (off + j)
+          const pc = col + dc * (off + j)
+          if (!inBounds(pr, pc)) { ok = false; break }
+          const v = cellAt(board, pr, pc)
+          if (v === player) sc += 1
+          else if (v === EMPTY) { gc += 1; if (j > 0 && j < 4) ig = true }
+          else { ok = false; break }
+        }
+        if (!ok || sc !== 4 || gc !== 1 || !ig) continue
+        const lr = row + dr * (off - 1), lc = col + dc * (off - 1)
+        const rr = row + dr * (off + 5), rc = col + dc * (off + 5)
+        if (inBounds(lr, lc) && cellAt(board, lr, lc) === player) continue
+        if (inBounds(rr, rc) && cellAt(board, rr, rc) === player) continue
+        blockedFour += 1
+        break
+      }
     }
   }
 

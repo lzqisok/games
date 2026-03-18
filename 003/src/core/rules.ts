@@ -158,12 +158,12 @@ function hasOpenFourIncluding(
   return false
 }
 
-function isLegalBlackMoveForRenju(board: Board, row: number, col: number, config: RuleConfig, depth: number): boolean {
+function isLegalBlackMoveForRenju(board: Board, row: number, col: number, config: RuleConfig, checking: Set<number>): boolean {
   if (!inBounds(row, col)) return false
   if (getCell(board, row, col) !== EMPTY) return false
   const idx = toIndex(row, col)
   board[idx] = BLACK
-  const forbidden = isForbiddenMoveInternal(board, row, col, config, depth)
+  const forbidden = isForbiddenMoveInternal(board, row, col, config, checking)
   board[idx] = EMPTY
   return !forbidden
 }
@@ -173,7 +173,7 @@ function collectOpenThreeThreatsFromMove(
   row: number,
   col: number,
   config: RuleConfig,
-  depth: number,
+  checking: Set<number>,
 ): number {
   let total = 0
   for (const [dr, dc] of DIRECTIONS) {
@@ -184,7 +184,7 @@ function collectOpenThreeThreatsFromMove(
       if (pattern[i] !== '_' || Math.abs(i - center) > 4) continue
       const p = points[i]
       if (!p) continue
-      if (!isLegalBlackMoveForRenju(board, p.row, p.col, config, depth + 1)) continue
+      if (!isLegalBlackMoveForRenju(board, p.row, p.col, config, checking)) continue
 
       const idx = toIndex(p.row, p.col)
       board[idx] = BLACK
@@ -209,7 +209,7 @@ function collectOpenThreeThreatsFromMove(
   return total
 }
 
-function isForbiddenMoveInternal(board: Board, row: number, col: number, config: RuleConfig, depth: number): boolean {
+function isForbiddenMoveInternal(board: Board, row: number, col: number, config: RuleConfig, checking: Set<number>): boolean {
   if (!config.forbiddenEnabled) return false
   if (getCell(board, row, col) !== BLACK) return false
 
@@ -219,14 +219,16 @@ function isForbiddenMoveInternal(board: Board, row: number, col: number, config:
   const totalFours = collectFourThreatsFromMove(board, row, col)
   if (totalFours >= 2) return true
 
-  // Bound recursive legality checks to avoid runaway recursion.
-  if (depth >= 2) return false
-  const totalThrees = collectOpenThreeThreatsFromMove(board, row, col, config, depth)
+  const posKey = toIndex(row, col)
+  if (checking.has(posKey) || checking.size >= 3) return false
+  checking.add(posKey)
+  const totalThrees = collectOpenThreeThreatsFromMove(board, row, col, config, checking)
+  checking.delete(posKey)
   return totalThrees >= 2
 }
 
 export function isForbiddenMove(board: Board, row: number, col: number, config: RuleConfig): boolean {
-  return isForbiddenMoveInternal(board, row, col, config, 0)
+  return isForbiddenMoveInternal(board, row, col, config, new Set())
 }
 
 export function checkWinResult(

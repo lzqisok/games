@@ -75,6 +75,13 @@ export class GomokuTransTable {
     }
   }
 
+  applyNullHash(hash: { hi: number; lo: number }): { hi: number; lo: number } {
+    return {
+      hi: (hash.hi ^ this.sideHi) >>> 0,
+      lo: (hash.lo ^ this.sideLo) >>> 0,
+    }
+  }
+
   get(key: { hi: number; lo: number }): TTEntry | null {
     const idx = key.lo & TABLE_MASK
     const entry = this.table[idx]

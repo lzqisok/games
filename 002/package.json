@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "ai:bench": "tsx scripts/ai-benchmark.ts"
+    "ai:bench": "tsx scripts/ai-benchmark.ts",
+    "ai:selfplay": "tsx scripts/ai-selfplay.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

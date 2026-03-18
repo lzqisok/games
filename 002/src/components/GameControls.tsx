@@ -10,6 +10,8 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
     startGame,
     undoMove,
     setDifficulty,
+    setRedAiDifficulty,
+    setBlackAiDifficulty,
     setMode,
     setAiSide,
     setTimerEnabled,
@@ -23,6 +25,8 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
     timerPolicy,
     totalTimeSec,
     humanColor,
+    redAiDifficulty,
+    blackAiDifficulty,
     moveHistory,
   } =
     useGameStore();
@@ -48,6 +52,13 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
             disabled={configLocked}
           >
             人机对战
+          </button>
+          <button
+            className={`btn btn-sm ${mode === 'aivai' ? 'btn-active' : ''}`}
+            onClick={() => setMode('aivai')}
+            disabled={configLocked}
+          >
+            AI 对 AI
           </button>
         </div>
       </div>
@@ -90,6 +101,41 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
             </div>
           </div>
 
+        </>
+      )}
+
+      {mode === 'aivai' && (
+        <>
+          <div className="control-group">
+            <label>红方 AI 难度</label>
+            <div className="btn-group">
+              {(['easy', 'medium', 'hard'] as const).map(d => (
+                <button
+                  key={`red-${d}`}
+                  className={`btn btn-sm ${redAiDifficulty === d ? 'btn-active' : ''}`}
+                  onClick={() => setRedAiDifficulty(d)}
+                  disabled={configLocked}
+                >
+                  {{ easy: '初级', medium: '中级', hard: '高级' }[d]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="control-group">
+            <label>黑方 AI 难度</label>
+            <div className="btn-group">
+              {(['easy', 'medium', 'hard'] as const).map(d => (
+                <button
+                  key={`black-${d}`}
+                  className={`btn btn-sm ${blackAiDifficulty === d ? 'btn-active' : ''}`}
+                  onClick={() => setBlackAiDifficulty(d)}
+                  disabled={configLocked}
+                >
+                  {{ easy: '初级', medium: '中级', hard: '高级' }[d]}
+                </button>
+              ))}
+            </div>
+          </div>
         </>
       )}
 
@@ -141,9 +187,9 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
         </div>
       )}
 
-      {timerEnabled && mode === 'ai' && (
+      {timerEnabled && mode !== 'pvp' && (
         <div className="control-group">
-          <label>计时策略（人机）</label>
+          <label>计时策略</label>
           <div className="btn-group">
             <button
               className={`btn btn-sm ${timerPolicy === 'both' ? 'btn-active' : ''}`}
@@ -155,7 +201,7 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
             <button
               className={`btn btn-sm ${timerPolicy === 'humanOnly' ? 'btn-active' : ''}`}
               onClick={() => setTimerPolicy('humanOnly')}
-              disabled={configLocked}
+              disabled={configLocked || mode === 'aivai'}
             >
               仅玩家计时
             </button>
@@ -194,7 +240,9 @@ export default function GameControls({ onRequestRestart }: GameControlsProps) {
           ? '请先点击开始游戏'
           : mode === 'pvp'
             ? '本地双人：红方先行'
-            : `当前你执${humanColor === Color.Red ? '红' : '黑'}棋`}
+            : mode === 'ai'
+              ? `当前你执${humanColor === Color.Red ? '红' : '黑'}棋`
+              : `AI 对弈中：红方${{ easy: '初级', medium: '中级', hard: '高级' }[redAiDifficulty]}，黑方${{ easy: '初级', medium: '中级', hard: '高级' }[blackAiDifficulty]}`}
       </div>
     </div>
   );

@@ -6,10 +6,13 @@ import { generateLegalNMoves, getLegalNMovesForPos, isInCheck } from '../core/ru
 import { nBoardToBoard, nMoveToMove } from '../core/convert';
 import { PIECE_NAMES, INITIAL_BOARD } from '../core/constants';
 
+type Difficulty = 'easy' | 'medium' | 'hard';
+type GameMode = 'pvp' | 'ai' | 'aivai';
+
 export interface GameStore {
   board: Board;
   nboard: NBoard;
-  mode: 'pvp' | 'ai';
+  mode: GameMode;
   isStarted: boolean;
   timerEnabled: boolean;
   timerPolicy: 'both' | 'humanOnly';
@@ -27,7 +30,9 @@ export interface GameStore {
   aiThinking: boolean;
   aiDepth: number;
   aiTimeLimit: number;
-  difficulty: 'easy' | 'medium' | 'hard';
+  difficulty: Difficulty;
+  redAiDifficulty: Difficulty;
+  blackAiDifficulty: Difficulty;
   thinkingInfo: { depth: number; nodes: number; score: number } | null;
 
   selectPosition: (pos: Position) => void;
@@ -35,9 +40,11 @@ export interface GameStore {
   resetGame: () => void;
   newGame: (humanColor?: Color) => void;
   undoMove: () => void;
-  setMode: (mode: 'pvp' | 'ai') => void;
+  setMode: (mode: GameMode) => void;
   setAiSide: (color: Color) => void;
-  setDifficulty: (d: 'easy' | 'medium' | 'hard') => void;
+  setDifficulty: (d: Difficulty) => void;
+  setRedAiDifficulty: (d: Difficulty) => void;
+  setBlackAiDifficulty: (d: Difficulty) => void;
   setTimerEnabled: (enabled: boolean) => void;
   setTotalTimeSec: (sec: number) => void;
   setTimerPolicy: (policy: 'both' | 'humanOnly') => void;
@@ -111,7 +118,7 @@ function getMoveNotation(board: Board, move: Move): string {
   return `${name}${numChars[fromCol]}${action}${targetStr}`;
 }
 
-const DIFFICULTY_CONFIG = {
+const DIFFICULTY_CONFIG: Record<Difficulty, { depth: number; timeLimit: number }> = {
   easy: { depth: 3, timeLimit: 1800 },
   medium: { depth: 6, timeLimit: 5000 },
   hard: { depth: 10, timeLimit: 25000 },
@@ -123,6 +130,19 @@ function createInitialUIBoard(): Board {
 
 function oppositeColor(color: Color): Color {
   return color === Color.Red ? Color.Black : Color.Red;
+}
+
+function isAiTurn(state: Pick<GameStore, 'mode' | 'currentPlayer' | 'aiColor'>): boolean {
+  if (state.mode === 'aivai') return true;
+  if (state.mode === 'ai') return state.currentPlayer === state.aiColor;
+  return false;
+}
+
+function getCurrentTurnDifficulty(state: Pick<GameStore, 'mode' | 'currentPlayer' | 'aiColor' | 'difficulty' | 'redAiDifficulty' | 'blackAiDifficulty'>): Difficulty {
+  if (state.mode === 'aivai') {
+    return state.currentPlayer === Color.Red ? state.redAiDifficulty : state.blackAiDifficulty;
+  }
+  return state.difficulty;
 }
 
 function getAdaptiveSearchConfig(state: Pick<GameStore, 'aiDepth' | 'aiTimeLimit' | 'moveHistory' | 'nboard' | 'currentPlayer' | 'timerEnabled' | 'mode' | 'aiColor' | 'redTimeLeftSec' | 'blackTimeLeftSec' | 'timerPolicy'>): {
@@ -155,11 +175,11 @@ function getAdaptiveSearchConfig(state: Pick<GameStore, 'aiDepth' | 'aiTimeLimit
     timeLimit = Math.floor(timeLimit * 1.15);
   }
 
-  if (state.timerEnabled && state.mode === 'ai') {
-    const aiTimeLeft = state.aiColor === Color.Red ? state.redTimeLeftSec : state.blackTimeLeftSec;
+  if (state.timerEnabled && state.mode !== 'pvp') {
+    const aiTimeLeft = state.currentPlayer === Color.Red ? state.redTimeLeftSec : state.blackTimeLeftSec;
     const expectedMovesLeft = Math.max(8, 40 - Math.floor(state.moveHistory.length / 2));
     const targetPerMove = Math.floor((aiTimeLeft * 1000) / expectedMovesLeft);
-    if (state.timerPolicy === 'humanOnly') {
+    if (state.mode === 'ai' && state.timerPolicy === 'humanOnly') {
       timeLimit = Math.max(timeLimit, Math.floor(state.aiTimeLimit * 0.9));
     } else {
       timeLimit = Math.min(timeLimit, Math.max(1200, targetPerMove));
@@ -251,6 +271,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   aiDepth: 6,
   aiTimeLimit: 5000,
   difficulty: 'medium',
+  redAiDifficulty: 'medium',
+  blackAiDifficulty: 'medium',
   thinkingInfo: null,
 
   selectPosition: (pos: Position) => {
@@ -258,6 +280,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!state.isStarted) return;
     if (state.status !== GameStatus.Playing) return;
     if (state.aiThinking) return;
+    if (state.mode === 'aivai') return;
     if (state.mode === 'ai' && state.currentPlayer !== state.humanColor) return;
 
     const piece = state.board[pos.row]?.[pos.col];
@@ -303,7 +326,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
           stopTurnTimer();
         }
 
-        if (newStatus === GameStatus.Playing && state.mode === 'ai') {
+        const shouldTriggerAi = state.mode === 'ai' && nextPlayer === state.aiColor;
+        if (newStatus === GameStatus.Playing && shouldTriggerAi) {
           setTimeout(() => get().triggerAI(), 100);
         }
         return;
@@ -391,7 +415,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       stopTurnTimer();
     }
 
-    if (status === GameStatus.Playing && state.mode === 'ai' && color === Color.Black) {
+    const shouldTriggerAi = state.mode === 'aivai' || (state.mode === 'ai' && color === Color.Black);
+    if (status === GameStatus.Playing && shouldTriggerAi) {
       setTimeout(() => get().triggerAI(), 300);
     }
   },
@@ -436,12 +461,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
 
     const next = get();
-    if (next.mode === 'ai' && next.currentPlayer === next.aiColor) {
+    if (isAiTurn(next)) {
       setTimeout(() => get().triggerAI(), 100);
     }
   },
 
-  setMode: (mode: 'pvp' | 'ai') => {
+  setMode: (mode: GameMode) => {
     const state = get();
     if (state.aiThinking) return;
     if (state.isStarted) return;
@@ -451,6 +476,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       mode,
       humanColor: mode === 'ai' ? state.humanColor : Color.Red,
       aiColor: mode === 'ai' ? oppositeColor(state.humanColor) : Color.Black,
+      timerPolicy: mode === 'aivai' ? 'both' : state.timerPolicy,
       thinkingInfo: null,
       aiThinking: false,
     });
@@ -472,7 +498,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     setTimeout(() => get().resetGame(), 0);
   },
 
-  setDifficulty: (d: 'easy' | 'medium' | 'hard') => {
+  setDifficulty: (d: Difficulty) => {
     const state = get();
     if (state.isStarted) return;
     const config = DIFFICULTY_CONFIG[d];
@@ -481,6 +507,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
       aiDepth: config.depth,
       aiTimeLimit: config.timeLimit,
     });
+  },
+
+  setRedAiDifficulty: (d: Difficulty) => {
+    const state = get();
+    if (state.isStarted) return;
+    set({ redAiDifficulty: d });
+  },
+
+  setBlackAiDifficulty: (d: Difficulty) => {
+    const state = get();
+    if (state.isStarted) return;
+    set({ blackAiDifficulty: d });
   },
 
   setTimerEnabled: (enabled: boolean) => {
@@ -508,15 +546,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setTimerPolicy: (policy: 'both' | 'humanOnly') => {
     const state = get();
     if (state.isStarted) return;
-    set({ timerPolicy: policy });
+    set({ timerPolicy: state.mode === 'aivai' ? 'both' : policy });
   },
 
   triggerAI: () => {
     const state = get();
     if (!state.isStarted) return;
     if (state.status !== GameStatus.Playing) return;
-    if (state.mode !== 'ai') return;
-    if (state.currentPlayer !== state.aiColor) return;
+    if (!isAiTurn(state)) return;
 
     const terminal = resolveNoLegalMovesForCurrentTurn(state.nboard, state.currentPlayer);
     if (terminal !== GameStatus.Playing) {
@@ -553,12 +590,25 @@ export const useGameStore = create<GameStore>((set, get) => ({
         thinkingInfo: null,
       });
 
-      if (newStatus === GameStatus.Playing) startTurnTimer(set, get);
-      else stopTurnTimer();
+      if (newStatus === GameStatus.Playing) {
+        startTurnTimer(set, get);
+        const nextState = get();
+        if (isAiTurn(nextState)) {
+          setTimeout(() => get().triggerAI(), 100);
+        }
+      } else {
+        stopTurnTimer();
+      }
     }
 
-    const searchCfg = getAdaptiveSearchConfig(state);
-    const parallelBudget = state.difficulty === 'hard' ? getWorkerCountForSearch() : state.difficulty === 'medium' ? 2 : 1;
+    const turnDifficulty = getCurrentTurnDifficulty(state);
+    const turnConfig = DIFFICULTY_CONFIG[turnDifficulty];
+    const searchCfg = getAdaptiveSearchConfig({
+      ...state,
+      aiDepth: turnConfig.depth,
+      aiTimeLimit: turnConfig.timeLimit,
+    });
+    const parallelBudget = turnDifficulty === 'hard' ? getWorkerCountForSearch() : turnDifficulty === 'medium' ? 2 : 1;
     const workerCount = Math.min(parallelBudget, Math.max(1, generateLegalNMoves(state.nboard, state.currentPlayer === Color.Red).length));
     const workers = getWorkerPool(workerCount);
     const progressByWorker = new Array(workerCount).fill(0).map(() => ({ depth: 0, nodes: 0, score: 0 }));
@@ -597,7 +647,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         activeAiRequestId = 0;
 
         const currentState = get();
-        if (currentState.mode !== 'ai' || currentState.currentPlayer !== currentState.aiColor) {
+        if (!isAiTurn(currentState)) {
           set({ aiThinking: false, thinkingInfo: null });
           return;
         }
@@ -629,6 +679,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         requestId,
         boardBuf: boardCopy.buffer,
         color: state.currentPlayer === Color.Red ? 1 : -1,
+        tuningProfile: turnDifficulty,
         depth: searchCfg.depth,
         timeLimit: searchCfg.timeLimit,
         partitionModulo: workerCount,

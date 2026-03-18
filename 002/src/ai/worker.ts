@@ -18,10 +18,12 @@ self.onmessage = (e: MessageEvent<WorkerMessage>) => {
     const isRed = msg.color === 1;
     const depth = msg.depth ?? 6;
     const timeLimit = msg.timeLimit ?? 5000;
+    const tuningProfile = msg.tuningProfile ?? 'medium';
     const partitionModulo = msg.partitionModulo;
     const partitionIndex = msg.partitionIndex;
+    const useOpeningBook = msg.useOpeningBook ?? true;
 
-    const bookMove = lookupOpeningBook(board);
+    const bookMove = useOpeningBook ? lookupOpeningBook(board) : null;
     if (bookMove) {
       const response: WorkerResponse = {
         type: 'bestMove',
@@ -38,6 +40,7 @@ self.onmessage = (e: MessageEvent<WorkerMessage>) => {
     const result = searcher.search(board, isRed, {
       maxDepth: depth,
       timeLimit,
+      tuningProfile,
       partitionModulo,
       partitionIndex,
       onProgress: (d, n, s) => {

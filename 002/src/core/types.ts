@@ -85,10 +85,12 @@ export interface WorkerMessage {
   requestId?: number;
   boardBuf?: ArrayBuffer;
   color?: number; // 1=Red, -1=Black
+  tuningProfile?: 'easy' | 'medium' | 'hard';
   depth?: number;
   timeLimit?: number;
   partitionModulo?: number;
   partitionIndex?: number;
+  useOpeningBook?: boolean;
 }
 
 export interface WorkerResponse {

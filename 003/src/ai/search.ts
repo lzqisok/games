@@ -375,7 +375,13 @@ function negamax(
 
   if (depth === 0) return quiescence(board, hash, currentEval, alpha, beta, turn, config, ply, config.qDepth)
 
-  const moves = generateCandidates(board, hash, turn, config.forbiddenEnabled, config.context, 24, false)
+  if (depth >= 3 && Math.abs(currentEval) < 8_000_000) {
+    const nullHash = config.context.tt.applyNullHash(hash)
+    const nullScore = -negamax(board, nullHash, currentEval, depth - 3, -beta, -beta + 1, nextPlayer(turn), lastMove, config, ply + 1)
+    if (nullScore >= beta) return nullScore
+  }
+
+  const moves = generateCandidates(board, hash, turn, config.forbiddenEnabled, config.context, 24, true)
   if (moves.length === 0) return currentEval
 
   const killers = config.context.killers[ply] ?? [null, null]
@@ -424,9 +430,17 @@ function negamax(
     if (i === 0) {
       score = -negamax(board, nextHash, nextEval, depth - 1, -beta, -a, nextPlayer(turn), move, config, ply + 1)
     } else {
-      score = -negamax(board, nextHash, nextEval, depth - 1, -a - 1, -a, nextPlayer(turn), move, config, ply + 1)
-      if (score > a && score < beta) {
-        score = -negamax(board, nextHash, nextEval, depth - 1, -beta, -a, nextPlayer(turn), move, config, ply + 1)
+      const isTactical = samePos(ttBest, move) || samePos(killerA, move) || samePos(killerB, move)
+      const reduction = (!isTactical && i >= 4 && depth >= 3) ? 2 : 0
+
+      score = -negamax(board, nextHash, nextEval, depth - 1 - reduction, -a - 1, -a, nextPlayer(turn), move, config, ply + 1)
+      if (score > a) {
+        if (reduction > 0) {
+          score = -negamax(board, nextHash, nextEval, depth - 1, -a - 1, -a, nextPlayer(turn), move, config, ply + 1)
+        }
+        if (score > a && score < beta) {
+          score = -negamax(board, nextHash, nextEval, depth - 1, -beta, -a, nextPlayer(turn), move, config, ply + 1)
+        }
       }
     }
     unplace(board, move.row, move.col)
@@ -477,14 +491,11 @@ export function findBestMoveScored(
     if (defensive) return { move: defensive, score: 8_500_000 }
   }
 
-  const doubleThreeThreats = collectFrontier(board, 2)
+  const doubleThreeHint = collectFrontier(board, 2)
     .filter((p) => isLegalMove(board, p.row, p.col, currentPlayer, forbiddenEnabled))
     .map((p) => ({ p, t: evaluateMoveThreat(board, p.row, p.col, currentPlayer), s: evaluateMove(board, p.row, p.col, currentPlayer) }))
     .filter((x) => x.t.openThree >= 2)
     .sort((a, b) => b.s - a.s)
-  if (doubleThreeThreats.length > 0) {
-    return { move: doubleThreeThreats[0].p, score: 8_200_000 }
-  }
 
   const profile = getDifficultyProfile(difficulty)
   const complexity = estimateComplexity(board, currentPlayer, forbiddenEnabled)
@@ -497,7 +508,7 @@ export function findBestMoveScored(
   let bestScore = -INF
   let guess = 0
   let depth = 1
-  let pvMove: Position | null = null
+  let pvMove: Position | null = doubleThreeHint.length > 0 ? doubleThreeHint[0].p : null
 
   while (Date.now() < deadline && depth <= 15) {
     const config: SearchConfig = {

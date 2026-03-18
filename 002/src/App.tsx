@@ -35,12 +35,18 @@ function App() {
 
   const hideBlackTime = hideAiClockByPolicy && aiColor === 'black';
   const hideRedTime = hideAiClockByPolicy && aiColor === 'red';
+  const modeText =
+    mode === 'pvp'
+      ? '本地双人'
+      : mode === 'ai'
+        ? '人机对弈'
+        : 'AI 对 AI';
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>中国象棋</h1>
-        <p className="subtitle">本地双人 / 人机对弈</p>
+        <p className="subtitle">当前模式：{modeText}</p>
       </header>
       <main className="app-main">
         <div className="board-area">
